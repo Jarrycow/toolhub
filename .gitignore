@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# 数据库
+db.sqlite3
+*.sqlite3
+
+# 静态文件收集产物
+staticfiles/
+/static/admin/
+static/js/libs/
+
+# Django
+*.log
+local_settings.py
+media/
+
+# 密钥与环境变量
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+
+# 系统
+Thumbs.db
+.DS_Store
+
+# 临时目录
+.temp/
+
+# 外部数据集（163MB，含视频，另行存放，不入库）
+dataset/

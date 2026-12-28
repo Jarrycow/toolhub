@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Jarrycow 的个人工具集合">
+  <title>{% block title %}Jarrycow 工具集{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script>
+    // 同步恢复上次主题，避免深色模式闪白
+    (function () {
+      var t = localStorage.getItem('theme');
+      var dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+    })();
+  </script>
+  <script src="{% static 'js/theme.js' %}" defer></script>
+</head>
+<body>
+  <!-- 顶部导航（参考 Matery：置顶，Banner 页初始透明随滚动变实色） -->
+  <header class="nav-fixed">
+    <nav class="nav {% block nav_class %}nav-solid{% endblock %}" id="siteNav">
+      <div class="container nav-inner">
+        <a class="brand" href="{% url 'main:index' %}">
+          <span class="brand-logo">🧰</span>
+          <span class="brand-name">Jarrycow 工具集</span>
+        </a>
+        <ul class="nav-menu">
+          <li><a href="{% url 'main:index' %}">首页</a></li>
+          {% for tool in all_tools %}
+            <li><a href="{{ tool.url }}">{{ tool.icon }} {{ tool.title }}</a></li>
+          {% endfor %}
+        </ul>
+        <div class="nav-actions">
+          <button type="button" class="theme-toggle" id="themeToggle"
+                  aria-label="深色/浅色模式切换" title="深色/浅色模式">🌙</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  {% block banner %}{% endblock %}
+
+  <main class="page-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="page-footer">
+    <div class="container">
+      <p>
+        Copyright © 2026
+        <a href="https://jarrycow.top" target="_blank" rel="noopener">Jarrycow</a>
+        · Powered by <a href="https://www.djangoproject.com/" target="_blank" rel="noopener">Django</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

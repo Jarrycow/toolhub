@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}待办清单 · Jarrycow 工具集{% endblock %}
+{% block nav_class %}nav-solid{% endblock %}
+
+{% block content %}
+<div class="tool-page">
+  <div class="card panel">
+
+    <!-- 面板头部 -->
+    <div class="panel-head" style="background-image: linear-gradient(135deg, #0f9d58f2 0%, #69bf5499 100%)">
+      <span class="panel-icon">✅</span>
+      <div class="panel-heading">
+        <h1>待办清单</h1>
+        <p>记录要做的事，做完一件勾掉一件</p>
+      </div>
+      <div class="panel-stats">
+        <span class="badge">共 {{ stats.total }}</span>
+        <span class="badge badge-undone">未完成 {{ stats.undone }}</span>
+        <span class="badge badge-done">已完成 {{ stats.done }}</span>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <!-- 添加待办 -->
+      <form method="post" class="todo-add" autocomplete="off" novalidate>
+        {% csrf_token %}
+        {{ form.title }}
+        <button type="submit" class="btn btn-primary">添加</button>
+      </form>
+      {% if form.title.errors %}
+        <p class="form-error">{{ form.title.errors.0 }}</p>
+      {% endif %}
+
+      <!-- 待办列表 -->
+      <ul class="todo-list">
+        {% for todo in todos %}
+        <li class="todo-item{% if todo.done %} done{% endif %}">
+          <form method="post" action="{% url 'todo:toggle' todo.pk %}" class="todo-check-form">
+            {% csrf_token %}
+            <button type="submit" class="todo-check{% if todo.done %} checked{% endif %}"
+                    title="{% if todo.done %}标记为未完成{% else %}标记为已完成{% endif %}">✓</button>
+          </form>
+          <span class="todo-title">{{ todo.title }}</span>
+          <span class="todo-time">{{ todo.created_at|date:'n月j日 G:i' }}</span>
+          <form method="post" action="{% url 'todo:delete' todo.pk %}" class="todo-del-form">
+            {% csrf_token %}
+            <button type="submit" class="todo-del" title="删除">✕</button>
+          </form>
+        </li>
+        {% empty %}
+        <li class="todo-empty">
+          <span class="todo-empty-icon">🎈</span>
+          <p>暂无待办，在上方输入第一条吧</p>
+        </li>
+        {% endfor %}
+      </ul>
+
+      {% if stats.total %}
+      <p class="todo-summary">
+        共 {{ stats.total }} 项 · 未完成 {{ stats.undone }} · 已完成 {{ stats.done }}，
+        完成率 {{ stats.done }}/{{ stats.total }}。数据保存在本地 SQLite。
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

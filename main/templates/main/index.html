@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Jarrycow 工具集 —— 个人工具集合{% endblock %}
+{% block nav_class %}nav-transparent{% endblock %}
+
+{% block content %}
+<!-- 首屏 Banner（参考 Matery bg-cover：满幅渐变、居中标题、浅色描边按钮） -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-logo">🧰</div>
+    <h1 class="hero-title">Jarrycow 的工具集</h1>
+    <p class="hero-desc">个人工具集合 · 常用小工具一页直达</p>
+    <p class="hero-quote">“工欲善其事，必先利其器。” —— 《论语》</p>
+    <div class="hero-btns">
+      <a class="btn btn-light" href="#tools">🚀 开始使用</a>
+      <a class="btn btn-ghost" href="https://github.com/Jarrycow" target="_blank" rel="noopener">💻 GitHub</a>
+    </div>
+  </div>
+  <a class="hero-arrow" href="#tools" aria-label="向下滚动">▾</a>
+</section>
+
+<!-- 工具卡片（自动收集 INSTALLED_APPS 中自描述的子工具） -->
+<section class="section" id="tools">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">工具箱</h2>
+      <p class="section-sub">共 {{ tools|length }} 个工具 · 持续添加中</p>
+    </div>
+
+    {% if tools %}
+    <div class="tool-grid">
+      {% for tool in tools %}
+      <a class="tool-card" href="{{ tool.url }}">
+        <div class="tool-cover" style="background-image: linear-gradient(135deg, {{ tool.color }}f2 0%, {{ tool.color }}99 100%)">
+          <span class="tool-icon">{{ tool.icon }}</span>
+        </div>
+        <div class="tool-body">
+          <h3 class="tool-title">{{ tool.title }}</h3>
+          <p class="tool-desc">{{ tool.description }}</p>
+        </div>
+        <div class="tool-foot">
+          <span class="tool-link" style="color: {{ tool.color }}">进入工具 →</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state card">
+      <p class="empty-icon">🧐</p>
+      <p>还没有子工具。用 <code>manage.py startapp</code> 创建一个，并在它的 <code>apps.py</code>
+        里写好 <code>tool_info</code>，这里就会自动出现卡片。</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

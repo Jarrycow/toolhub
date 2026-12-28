@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ ex.name }} · 健身动作图鉴{% endblock %}
+{% block nav_class %}nav-solid{% endblock %}
+
+{% block content %}
+<div class="tool-page">
+  <div class="card panel">
+
+    <div class="panel-head ex-head">
+      <span class="panel-icon">💪</span>
+      <div class="panel-heading">
+        <h1>{{ ex.name }}</h1>
+        <p>{{ ex.category_label }} · {{ ex.equipment_label }}</p>
+      </div>
+      <div class="panel-stats">
+        <span class="badge badge-undone">编号 {{ ex.id }}</span>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="ex-detail">
+        <!-- 左：动图演示（版权要求按 180×180 原始分辨率展示，不放大） -->
+        <div class="ex-detail-media">
+          <img src="{% static ex.gif %}" alt="{{ ex.name }} 动作演示" width="180" height="180">
+          <p class="ex-media-note">动图演示 · 循环播放 · 180×180</p>
+        </div>
+
+        <!-- 右：参数与步骤 -->
+        <div class="ex-detail-info">
+          <table class="ex-table">
+            <tr><th>主要目标</th><td>{{ ex.target }}</td></tr>
+            <tr><th>协同肌群</th><td>{{ ex.muscle_group }}</td></tr>
+            {% if ex.secondary_muscles %}
+            <tr><th>次要肌群</th><td>{{ ex.secondary_muscles|join:',' }}</td></tr>
+            {% endif %}
+            <tr><th>所需器械</th><td>{{ ex.equipment_label }}</td></tr>
+          </table>
+
+          <h3 class="ex-steps-title">动作步骤</h3>
+          <ol class="ex-steps">
+            {% for step in ex.steps %}<li>{{ step }}</li>{% endfor %}
+          </ol>
+        </div>
+      </div>
+
+      <!-- 前后导航 -->
+      <div class="ex-detail-nav">
+        {% if prev %}
+          <a class="pg" href="{% url 'exercises:detail' prev.id %}">‹ {{ prev.name }}</a>
+        {% else %}<span class="pg-muted">已是第一个</span>{% endif %}
+        <a class="pg" href="{% url 'exercises:index' %}">返回图鉴</a>
+        {% if next %}
+          <a class="pg" href="{% url 'exercises:detail' next.id %}">{{ next.name }} ›</a>
+        {% else %}<span class="pg-muted">已是最后一个</span>{% endif %}
+      </div>
+
+      <p class="ex-attribution">{{ ex.attribution }} · 按 180×180 原始分辨率展示</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

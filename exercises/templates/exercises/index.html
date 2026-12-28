@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}健身动作图鉴 · Jarrycow 工具集{% endblock %}
+{% block nav_class %}nav-solid{% endblock %}
+
+{% block content %}
+<div class="tool-page">
+  <div class="card panel">
+
+    <!-- 面板头部 -->
+    <div class="panel-head ex-head">
+      <span class="panel-icon">💪</span>
+      <div class="panel-heading">
+        <h1>健身动作图鉴</h1>
+        <p>{{ total }} 个动作 · 动图演示 · 中文分步说明</p>
+      </div>
+      <div class="panel-stats">
+        <span class="badge">共 {{ total }}</span>
+        <span class="badge badge-undone">部位 {{ categories|length }}</span>
+        <span class="badge badge-done">器械 {{ equipments|length }}</span>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <!-- 筛选栏 -->
+      <form method="get" class="ex-filter">
+        <input type="text" name="q" value="{{ q }}" placeholder="搜索动作名或中文说明，如 squat / 深蹲…">
+        <select name="category">
+          <option value="">全部部位</option>
+          {% for c in categories %}
+            <option value="{{ c.value }}" {% if c.value == category %}selected{% endif %}>{{ c.label }}（{{ c.count }}）</option>
+          {% endfor %}
+        </select>
+        <select name="equipment">
+          <option value="">全部器械</option>
+          {% for e in equipments %}
+            <option value="{{ e.value }}" {% if e.value == equipment %}selected{% endif %}>{{ e.label }}（{{ e.count }}）</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-accent btn-sm">筛选</button>
+        {% if q or category or equipment %}
+          <a class="btn btn-ghost-sm" href="{% url 'exercises:index' %}">清除</a>
+        {% endif %}
+      </form>
+
+      <p class="ex-result-tip">
+        {% if q or category or equipment %}
+          匹配 <b>{{ matched }}</b> / {{ total }} 个动作{% if q %} · 关键词「{{ q }}」{% endif %}{% if category %} · 部位已选{% endif %}{% if equipment %} · 器械已选{% endif %}
+        {% else %}
+          共 {{ total }} 个动作
+        {% endif %}
+      </p>
+
+      <!-- 动作卡片网格 -->
+      {% if shown %}
+      <div class="ex-grid">
+        {% for ex in shown %}
+        <a class="ex-card" href="{% url 'exercises:detail' ex.id %}">
+          <span class="ex-thumb">
+            <img loading="lazy" src="{% static ex.image %}" data-gif="{% static ex.gif %}"
+                 alt="{{ ex.name }}" width="140" height="140">
+          </span>
+          <span class="ex-name" title="{{ ex.name }}">{{ ex.name }}</span>
+          <span class="ex-meta">{{ ex.category_label }} · {{ ex.equipment_label }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <p class="empty-icon">🔍</p>
+        <p>没有匹配的动作，换个关键词或清除筛选试试</p>
+      </div>
+      {% endif %}
+
+      <!-- 分页 -->
+      {% if page.paginator.num_pages > 1 %}
+      <nav class="ex-pager">
+        {% if page.has_previous %}
+          <a class="pg" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}{% if category %}category={{ category|urlencode }}&amp;{% endif %}{% if equipment %}equipment={{ equipment|urlencode }}&amp;{% endif %}page={{ page.previous_page_number }}">‹ 上一页</a>
+        {% endif %}
+        <span class="pg-cur">第 {{ page.number }} / {{ page.paginator.num_pages }} 页</span>
+        {% if page.has_next %}
+          <a class="pg" href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}{% if category %}category={{ category|urlencode }}&amp;{% endif %}{% if equipment %}equipment={{ equipment|urlencode }}&amp;{% endif %}page={{ page.next_page_number }}">下一页 ›</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+
+      <p class="ex-attribution">动作演示媒体版权：© Gym visual — https://gymvisual.com/（180×180 原始分辨率）</p>
+    </div>
+  </div>
+</div>
+
+{% comment %} 卡片缩略图悬停切换为动图（按需加载被悬停的那一张） {% endcomment %}
+<script>
+(function () {
+  document.querySelectorAll('.ex-card img[data-gif]').forEach(function (img) {
+    var thumb = img.src, gif = img.dataset.gif, loaded = false;
+    img.addEventListener('mouseenter', function () {
+      if (!loaded) { new Image().src = gif; loaded = true; }
+      img.src = gif;
+    });
+    img.addEventListener('mouseleave', function () { img.src = thumb; });
+  });
+})();
+</script>
+{% endblock %}
