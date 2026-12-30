@@ -1,0 +1,4 @@
+# Jarrycow 工具集依赖清单
+# 安装：python -m pip install -r requirements.txt
+# 说明：配置读取用内置 tomllib（Python >=3.11），无需额外依赖
+django==6.1.4

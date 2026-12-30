@@ -1,0 +1,46 @@
+# ============================================================
+# Jarrycow 工具集 · 项目配置中心（唯一数据源）
+# ============================================================
+# 规矩（详见 README「配置中心」节）：
+#   1. 分段认领：顶层键 = 域名；各消费者只读自己的段
+#   2. 运行时只读：修改 = 人工编辑本文件 + git commit，任何代码不回写
+#   3. 加载失败即刻终止（fail-fast），不静默回退默认值
+# 支持库：内置 tomllib（Python ≥3.11），无第三方依赖
+# ============================================================
+
+[project]
+name = "Jarrycow 工具集"
+python = ">=3.11"   # tomllib 读取本文件所需最低版本
+django = ">=6.1"
+
+# ------------------------------------------------------------
+# 本地重资源清单（restore.py 与 settings 翻译层共用此段）
+# ------------------------------------------------------------
+[resources.ffmpeg]
+# FFmpeg 全功能构建 → utils/ffmpeg（bin+doc 同一发行包，原子重建）
+repo        = "https://github.com/GyanD/codexffmpeg"
+url         = "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-full_build.zip"
+target      = "utils/ffmpeg"
+strip_root  = "ffmpeg-9.0.2-full_build"                # zip 内包装目录名
+remove_after = ["LICENSE", "README.txt", "presets"]    # 归整时清除，与现结构一致
+marker      = "bin/ffmpeg.exe"                          # 安装成功标志文件
+version     = "9.0.2 (gyan.dev full build)"
+
+[resources.exercises]
+# 健身动作数据集 → dataset/exercises-dataset
+repo        = "https://github.com/hasaneyldrm/exercises-dataset"
+url         = "https://github.com/hasaneyldrm/exercises-dataset/archive/refs/heads/main.zip"
+target      = "dataset/exercises-dataset"
+strip_root  = "exercises-dataset-main"                  # GitHub zip 固定 <repo>-<branch>
+remove_after = []
+marker      = "data/exercises.json"
+version     = "1324 条 / 10 语言"
+
+# ------------------------------------------------------------
+# 各 app 参数段（当前空置；首个参数入住后启用）
+# ------------------------------------------------------------
+[todo]
+# 例：page_size = 24
+
+[exercises]
+# 例：page_size = 24

@@ -12,8 +12,15 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+from utils.config import load as _load_app_config
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# —— 配置中心翻译层：configs/app.toml 是唯一数据源，本文件只做悬挂，
+# 不新增任何仅在此可见的键；app 从 settings 取值，不感知 TOML ——
+_app_cfg = _load_app_config()
+RESOURCES_CFG = _app_cfg.get('resources', {})
 
 
 # Quick-start development settings - unsuitable for production
@@ -123,15 +130,16 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# exercises-dataset 数据集根目录：改由配置中心 [resources.exercises].target 派生
+EXERCISES_DATASET_DIR = BASE_DIR / RESOURCES_CFG['exercises']['target']
+
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
     # 健身动作图鉴数据集：媒体按 /static/exercises/<原路径> 提供
     # （images/ 缩略图与 videos/ 动图，版权归 Gym visual，保持 180×180 原始分辨率）
-    ('exercises', BASE_DIR / 'dataset' / 'exercises-dataset'),
+    ('exercises', EXERCISES_DATASET_DIR),
 ]
-
-# exercises-dataset 数据集根目录（只读数据源，无 .git、zip 解压而来）
-EXERCISES_DATASET_DIR = BASE_DIR / 'dataset' / 'exercises-dataset'
 
 
 # Email

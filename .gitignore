@@ -40,3 +40,6 @@ Thumbs.db
 
 # 外部数据集（163MB，含视频，另行存放，不入库）
 dataset/
+
+# 通用工具库：代码居民入库；ffmpeg 整发行版（bin+doc 同版本）由 restore.py 原子重建，不入库
+utils/ffmpeg/
